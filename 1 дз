@@ -1,0 +1,119 @@
+#include <iostream>
+using namespace std;
+
+// Клас для зв’язаного списку
+class LinkedList {
+private:
+  struct Node
+    {int data;
+     Node* next;
+     Node(int value) : data(value), next(nullptr) {}
+    };
+
+    Node* head; // вказівник на початок списку
+
+public:
+  LinkedList() : head(nullptr) {}
+
+  ~LinkedList() 
+    {deleteList();
+    }
+    
+  void createList()
+  {deleteList();
+    int value;
+    cout << "Введіть числа для списку (0 - завершити): " << endl;
+    while(true) 
+    {cin >> value;
+     if(value == 0) break;
+     Node* newNode = new Node(value);
+        if(!head) 
+        {head = newNode;
+        } else 
+        {Node* temp = head;
+            while(temp->next) 
+            {temp = temp->next;
+            }
+         temp->next = newNode;
+        }
+    }
+  }
+
+    // 2. Вставка після заданого елемента
+  void insertAfter(int target, int newValue)
+    {Node* current = head;
+        while(current) 
+        {if(current->data == target) 
+            {Node* newNode = new Node(newValue);
+             newNode->next = current->next;
+             current->next = newNode;
+             return;
+            }
+            current = current->next;
+        }
+        cout << "Елемент " << target << " не знайдено!" << endl;
+    }
+
+    // 3. Вставка перед заданим елементом
+  void insertBefore(int target, int newValue) 
+    {if(!head) return;
+        if(head->data == target) 
+            {Node* newNode = new Node(newValue);
+             newNode->next = head;
+             head = newNode;
+             return;
+            }
+            
+     Node* current = head;
+     while(current->next) 
+         {if(current->next->data == target) 
+            {Node* newNode = new Node(newValue);
+             newNode->next = current->next;
+             current->next = newNode;
+             return;
+            }
+            current = current->next;
+         }
+     cout << "Елемент " << target << " не знайдено!" << endl;
+    }
+
+    // Вивід списку
+  void printList() 
+    {Node* temp = head;
+     while(temp) 
+        {cout << temp->data << " ";
+         temp = temp->next;
+        }
+        cout << endl;
+    }
+
+    private:
+    // Функція для видалення списку
+  void deleteList() 
+    {while (head) 
+        {Node* temp = head;
+         head = head->next;
+         delete temp;
+        }
+    }
+
+};
+
+
+int main() 
+{LinkedList list;
+
+ list.createList();
+ cout << "Список після створення: ";
+ list.printList();
+
+ list.insertAfter(2, 99);
+ cout << "Список після вставки 99 після 2: ";
+ list.printList();
+
+ list.insertBefore(2, 55);
+ cout << "Список після вставки 55 перед 2: ";
+ list.printList();
+
+    return 0;
+}
