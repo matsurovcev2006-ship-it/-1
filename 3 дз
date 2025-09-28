@@ -1,0 +1,250 @@
+#include <iostream> 
+using namespace std; 
+
+class Node { 
+public: 
+    int value; 
+    Node* prev; 
+    Node* next; 
+
+    Node(int value) 
+    {this->value = value; 
+     prev = nullptr; 
+     next = nullptr; 
+    } 
+}; 
+
+void createList(Node*& head, Node*& tail) 
+{head = nullptr;
+ tail = nullptr; 
+
+ int value; 
+ cin >> value; 
+    if(!value) 
+    {return; 
+    } 
+    head = new Node(value); 
+    Node* cur = head; 
+    cin >> value;
+    
+    while (value) 
+    {Node* temp = new Node(value); 
+     temp->prev = cur; 
+     cur->next = temp; 
+     cur = cur->next; 
+     cin >> value; 
+    } 
+    tail = cur; 
+} 
+
+void printListStartWithHead(Node* head) 
+{Node* cur = head; 
+ while(cur != nullptr) 
+    {cout << cur->value << " "; 
+     cur = cur->next; 
+    } 
+    cout << endl;
+} 
+
+// Функція для видалення вузла за значенням
+void deleteNode(Node*& head, Node*& tail, int value) 
+{if(head == nullptr) 
+    {return;
+    }
+    
+ Node* current = head;
+    
+    // Пошук вузла з заданим значенням
+ while(current != nullptr && current->value != value) 
+    {current = current->next;
+    }
+    
+    // Якщо вузол не знайдено
+ if(current == nullptr)
+    {cout << "Елемент " << value << " не знайдено в списку" << endl;
+     return;
+    }
+    
+    // Видалення єдиного вузла в списку
+ if(current == head && current == tail) 
+    {head = nullptr;
+     tail = nullptr;
+    }
+    // Видалення головного вузла
+ else if(current == head) 
+    {head = head->next;
+     head->prev = nullptr;
+    }
+    // Видалення хвостового вузла
+ else if(current == tail) 
+    {tail = tail->prev;
+     tail->next = nullptr;
+    }
+    // Видалення вузла з середини списку
+ else 
+    {current->prev->next = current->next;
+     current->next->prev = current->prev;
+    }
+    
+    delete current;
+}
+
+// Функція для вставки елемента перед заданим
+void insertBefore(Node*& head, Node*& tail, int targetValue, int newValue) 
+{if(head == nullptr) 
+    {cout << "Список порожній" << endl;
+     return;
+    }
+    
+ Node* current = head;
+    
+    // Пошук вузла з заданим значенням
+ while(current != nullptr && current->value != targetValue) 
+    {current = current->next;
+    }
+    
+    // Якщо вузол не знайдено 
+ if(current == nullptr) 
+    {cout << "Елемент " << targetValue << " не знайдено в списку" << endl;
+     return;
+    }
+    
+    // Створення нового вузла
+ Node* newNode = new Node(newValue);
+    
+    // Вставка перед головним вузлом
+ if(current == head) 
+    {newNode->next = head;
+     head->prev = newNode;
+     head = newNode;
+    }
+    // Вставка перед іншим вузлом
+ else 
+    {newNode->prev = current->prev;
+     newNode->next = current;
+     current->prev->next = newNode;
+     current->prev = newNode;
+    }
+}
+
+// Функція для вставки елемента після заданого
+void insertAfter(Node*& head, Node*& tail, int targetValue, int newValue)
+{if(head == nullptr) 
+    {cout << "Список порожній" << endl;
+     return;
+    }
+    
+ Node* current = head;
+    
+    // Пошук вузла з заданим значенням
+ while(current != nullptr && current->value != targetValue) 
+    {current = current->next;
+    }
+    
+    // Якщо вузол не знайдено
+ if(current == nullptr) 
+    {cout << "Елемент " << targetValue << " не знайдено в списку" << endl;
+     return;
+    }
+    
+    // Створення нового вузла
+ Node* newNode = new Node(newValue);
+    
+    // Вставка після хвостового вузла
+ if(current == tail)
+    {newNode->prev = tail;
+     tail->next = newNode;
+     tail = newNode;
+    }
+    // Вставка після іншого вузла
+ else 
+    {newNode->prev = current;
+     newNode->next = current->next;
+     current->next->prev = newNode;
+     current->next = newNode;
+    }
+}
+
+// Функція для перевірки симетричності двозв'язного списку
+bool isSymmetric(Node* head) 
+{if(head == nullptr) 
+    {return true; // порожній список вважається симетричним
+    }
+    
+    // Знаходимо хвост списку
+ Node* tail = head;
+ while(tail->next != nullptr) 
+    {tail = tail->next;
+    }
+    
+ Node* front = head;
+ Node* back = tail;
+    
+    // Порівнюємо елементи з початку та кінця
+ while(front != back && front->prev != back) 
+    {if(front->value != back->value) 
+        {return false;
+        }
+     front = front->next;
+     back = back->prev;
+    }
+    
+    return true;
+}
+
+// Додаткова функція для звільнення пам'яті
+void deleteList(Node*& head) 
+{Node* current = head;
+ while(current != nullptr) 
+    {Node* next = current->next;
+     delete current;
+     current = next;
+    }
+    head = nullptr;
+}
+
+int main() 
+{Node* head = nullptr; 
+ Node* tail = nullptr; 
+
+ cout << "Введіть елементи списку (0 для завершення): ";
+ createList(head, tail); 
+    
+ cout << "Список: ";
+ printListStartWithHead(head); 
+    
+    // Тестування видалення
+ cout << "Видалення елемента 3: ";
+ deleteNode(head, tail, 3);
+ printListStartWithHead(head);
+    
+    // Тестування вставки перед
+ cout << "Вставка 10 перед першим елементом: ";
+ insertBefore(head, tail, head->value, 10);
+ printListStartWithHead(head);
+    
+    // Тестування вставки після
+ cout << "Вставка 20 після останнього елемента: ";
+ insertAfter(head, tail, tail->value, 20);
+ printListStartWithHead(head);
+    
+    // Тестування перевірки симетричності
+ cout << "Список " << (isSymmetric(head) ? "симетричний" : "не симетричний") << endl;
+    
+    // Створення симетричного списку для демонстрації
+ Node* symHead = new Node(1);
+ Node* symTail = symHead;
+    
+ insertAfter(symHead, symTail, 1, 2);
+ insertAfter(symHead, symTail, 2, 1);
+    
+ cout << "Симетричний список: ";
+ printListStartWithHead(symHead);
+ cout << "Список " << (isSymmetric(symHead) ? "симетричний" : "не симетричний") << endl;
+    
+    // Звільнення пам'яті
+ deleteList(head);
+ deleteList(symHead);
+    
+ return 0;
+}
